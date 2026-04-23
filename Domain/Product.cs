@@ -12,15 +12,14 @@ namespace Dsw2026Ej6.Domain
 {
     public class Product
     {
-        private long code;
-        private string description;
-        private bool active;
-        private double price;
-        private float tax = 0.21f;
-        private int stock;
-        private DateTime date { get; }
-        private bool internalUse { get; set; }
-
+        private long _code;
+        private string _description;
+        private bool _active;
+        private double _price;
+        private float _tax = 0.21f;
+        private int _stock;
+        private DateTime _date;
+        private bool _internalUse;
         public enum Presentation
         {
             I,
@@ -29,66 +28,67 @@ namespace Dsw2026Ej6.Domain
             E,
             P
         }
-        public Presentation Pres { get; }
+        private Presentation _presentation;
 
         //Getters
-        public long GetCode() => this.code;
-        public string GetDescription() => this.description;
-        public bool GetActive() => this.active;
-        public double GetPrice() => this.price;
-        public float GetTax() => this.tax;
-        public int GetStock() => this.stock;
-        public Presentation GetPresentation() => this.Pres;
-        public DateTime GetDate() => this.date;
-        public bool GetInternal() => this.internalUse;
+        public long GetCode() => _code;
+        public string GetDescription() => _description;
+        public bool GetActive() => _active;
+        public double GetPrice() => _price;
+        public float GetTax() => _tax;
+        public int GetStock() => _stock;
+        public Presentation GetPresentation() => _presentation;
+        public DateTime GetDate() => _date;
+        public bool GetInternal() => _internalUse;
 
         //Setters
-        public void SetTax(float valor) => this.tax = valor;
-        public void SetInternal (bool valor) => this.internalUse = valor;
+        public void SetTax(float valor) => _tax = valor;
+        public void SetInternal (bool valor) => _internalUse = valor;
 
         //Constructor
         public Product(long codigo, string descripcion, double precio, char presentacion)
         {
-            this.code = codigo;
-            this.description = descripcion;
-            this.price = precio;
-            this.active = true;
-            this.date = DateTime.Now;
-            this.internalUse = false;
+            _code = codigo;
+            _description = descripcion;
+            _price = precio;
+            _active = true;
+            _date = DateTime.Now;
+            _internalUse = false;
             char presentacionMayus = char.ToUpper(presentacion);
             switch (presentacionMayus)
             {
                 case 'I':
-                    Pres = Presentation.I;
+                    _presentation = Presentation.I;
                     break;
                 case 'S':
-                    Pres = Presentation.S;
+                    _presentation = Presentation.S;
                     break;
                 case 'K':
-                    Pres = Presentation.K;
+                    _presentation = Presentation.K;
                     break;
                 case 'E':
-                    Pres = Presentation.E;
+                    _presentation = Presentation.E;
                     break;
                 case 'P':
-                    Pres = Presentation.P;
+                    _presentation = Presentation.P;
                     break;
                 default:
-                    Pres = Presentation.I;
+                    _presentation = Presentation.I;
                     break;
             }
         }
 
-        public void Deactivate() => this.active = false;
+        public void Deactivate() => _active = false;
 
-        public double GetFinalPrice() => price * (1 + tax);
+        public double GetFinalPriceUnformatted() => _price * (1 + _tax);
+        public string GetFinalPrice() => $"{GetFinalPriceUnformatted():C2}";
 
         public string GetDetailedInfo()
         {
             string msgStock = "";
-            if (active)
+            if (_active)
             {
-                if (stock > 0)
+                if (_stock > 0)
                 {
                     msgStock = "Disponible";
                 }
@@ -102,37 +102,37 @@ namespace Dsw2026Ej6.Domain
                 msgStock = "No disponible";
             }
 
-            string texto = $"[{code}] {description}[{Pres}]: ${price} - {msgStock}";
+            string texto = $"[{_code}] {_description}[{_presentation}]: ${_price:C2} - {msgStock}";
 
             return texto;
         }
 
-        public void IncreaseStock() => stock++;
+        public void IncreaseStock() => _stock++;
 
         public void DecreaseStock()
         {
-            if (stock > 0)
-                stock--;
-            if (stock < 0)
-                stock = 0;
+            if (_stock > 0)
+                _stock--;
+            if (_stock < 0)
+                _stock = 0;
         }
 
         public void IncreaseStock(int aumentar)
         {
-            if (aumentar >= 0) stock += aumentar;
+            if (aumentar >= 0) _stock += aumentar;
         }
 
         public double GetPricePerFraction(int cantidadFracciones)
         {
-            if (cantidadFracciones <= 0 || Pres != Presentation.K)
+            if (cantidadFracciones <= 0 || _presentation != Presentation.K)
                 return 0;
 
-            return price / cantidadFracciones;
+            return _price / cantidadFracciones;
         }
 
         public string GetPackaging()
         {
-            switch (Pres)
+            switch (_presentation)
             {
                 case Presentation.I:
                     return "Envase Individual";
@@ -152,18 +152,18 @@ namespace Dsw2026Ej6.Domain
         {
             if (!string.IsNullOrWhiteSpace(description))
             {
-                this.description = description;
+                _description = description;
             }
             if (price > 0)
             {
-                this.price = price;
+                _price = price;
             }
-            if (tax >= 0 || tax != tax)
+            if (tax >= 0 || _tax != tax)
             {
-                this.tax = tax;
+                _tax = tax;
             }
         }
-        /*Estos métodos van a tener ambiguedad si llamo a GetInfo(), ya que ambos tienen parametros opcionales,
+        /*Estos metOdos van a tener ambiguedad si llamo a GetInfo(), ya q ambos tienen parametros opcionales,
         la solucion es usar argumentos con su nombre:
         public string GetInfo(bool includeTax = true)
         {
@@ -179,17 +179,17 @@ namespace Dsw2026Ej6.Domain
         }*/
         public string GetInfo(bool includeTax = true)
         {
-            double finalPrice = includeTax ? GetFinalPrice() : price;
-            return $"{description} {finalPrice:C}";
+            double finalPrice = includeTax ? GetFinalPriceUnformatted() : _price;
+            return $"{_description} {finalPrice:C2}";
         }
         public string GetInfo(string prefix = "Producto")
         {
-            return $"{prefix} {description}";
+            return $"{prefix} {_description}";
         }
         public string GetInfo(bool includeTax, bool includeStock = true)
         {
             string baseInfo = GetInfo(includeTax); // Reutilizamos la lógica del 1.a
-            return includeStock ? $"{baseInfo} - Stock: {stock}" : baseInfo;
+            return includeStock ? $"{baseInfo} - Stock: {_stock}" : baseInfo;
         }
     }
 }

@@ -29,6 +29,7 @@ namespace Dsw2026Ej6
             Console.WriteLine();
             Console.WriteLine("=== PRECIO FINAL ===");
             Console.WriteLine(product.GetFinalPrice());
+            //Console.WriteLine(product.GetFinalPriceFormatted());//aca ver
             Console.WriteLine();
             Console.WriteLine("=== TEXTO FORMATEADO DEL PRODUCTO ===");
             Console.WriteLine(product.GetDetailedInfo());
@@ -47,6 +48,9 @@ namespace Dsw2026Ej6
             Console.WriteLine(product.GetDetailedInfo());
             Console.WriteLine();
             product.IncreaseStock(5);
+            //Añado esto para ver bien q es lo q se actualiza 
+            Console.WriteLine($"{product.GetDescription()}");
+
             Console.WriteLine($"Stock Actual: {product.GetStock()}");
             Console.WriteLine();
             Console.WriteLine("=== PRECIO POR FRACCIÓN ===");
